@@ -757,7 +757,7 @@ class ClassBuilder:
         mods_directory = Path(_System.getProperty("user.dir"), "mods").path
         for mod in mods_directory.toFile().listFiles():
             class_paths += _File.pathSeparator + mod.getPath()
-        return self.class_paths
+        return class_paths
 ClassBuilder = ClassBuilder()
 
 if TYPE_CHECKING:
