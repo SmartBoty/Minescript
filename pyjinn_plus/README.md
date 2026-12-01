@@ -21,7 +21,7 @@ p+ / pp is a collection of utilities for pyjinn. Many of its additions are recre
 - [Queue](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#Queue)
 - [builtins](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#builtins)
 - [os](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#os)
-- [pyjinn](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#pyjinnn) - Interpreter utilities
+- [pyjinn](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#pyjinn) - Interpreter utilities
 - [java](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#java) - Java utilities
 - [shutil](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#shutil)
 - [ClassBuilder](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#ClassBuilder) - Custom java class creation
