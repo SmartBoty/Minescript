@@ -141,7 +141,7 @@ Equal to `eval_pyjinn_script`, except the created script does not have a job:
 - Never exits on its own (only exits when `.exit()` is called on it, or an exception happens on the module level)
 - Due to it never exiting, `zombie callback` mecomes a non issue
 - Does not appear in `\jobs` and cannot be killed by `\killjob -1`
-- Cannot have things that require a `job`, ie even listeners
+- Cannot have things that require a `job`, such as minescript event listeners
 ## `java`
 ### `JavaClass(clss)`
 Same as the builtin `JavaClass`, but accepts variables as its argument
