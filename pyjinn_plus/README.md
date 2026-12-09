@@ -25,6 +25,8 @@ p+ / pp is a collection of utilities for pyjinn. Many of its additions are recre
 - [java](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#java) - Java utilities
 - [shutil](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#shutil)
 - [ClassBuilder](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#ClassBuilder) - Custom java class creation
+- [re](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#re)
+- [importlib](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#importlib)
 
 # API
 ## `reflect`
@@ -105,7 +107,9 @@ May not work exactly as you please, as threads generally work weirdly with pyjin
 - `get_ident(self)`
 - `get_native_id(self)`
 ## `Lock`
-In practice, it is equal to `threading.Lock` (minus the context manager protocol)
+In practice, it is equal to `threading.Lock`
+
+Context manager protocol avaliable for Pyjinn 1.0+
 ## `time`
 - `sleep(time)`
 - `time()`
@@ -133,6 +137,8 @@ Dont use this
 - `next(gen)`
 ## `os`
 - `getcwd()`
+- `system()` Note: The idea is the same, the output is not
+- `halt()` Instant crash
 ## `pyjinn`
 ### `eval_pyjinn_script(src)`
 The pyjinn equivalent of the python `system.lib.java.eval_pyjinn_script`
@@ -154,5 +160,15 @@ Experimental class to creating java classes
 - If the class exists under `path`, it returns that class instead
 - `path` must be the same as `package` + the class name combined
 ### `load_class(clss)`
-Loads in a class creates by `ClassBuilder` if it exists
-
+Loads in a class created by `ClassBuilder` if it exists
+## `re`
+Some functions of the `re` (regular expression) library of python:
+- `compile(pattern, text)`
+- `match(pattern, text)`
+- `search(pattern, text)`
+- `fullmatch(pattern, text)`
+- `findall(pattern, text)`
+- `sup(pattern, replacement, text)`
+## `importlib`
+Just one function:
+- `import_module`
