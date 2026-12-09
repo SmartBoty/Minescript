@@ -62,6 +62,13 @@ _URLClassLoader = JavaClass("java.net.URLClassLoader")
 _URL = JavaClass("java.net.URL")
 _ToolProvider = JavaClass("javax.tools.ToolProvider")
 _mc = JavaClass("net.minecraft.client.Minecraft").getInstance()
+_JavaCompiler = JavaClass("javax.tools.JavaCompiler")
+_ByteArrayOutputStream = JavaClass("java.io.ByteArrayOutputStream")
+_PyjObjects = JavaClass("org.pyjinn.interpreter.Script$PyjObjects")
+_Runtime = JavaClass("java.lang.Runtime")
+_Pattern = JavaClass("java.util.regex.Pattern")
+_StandardOpenOption = JavaClass("java.nio.file.StandardOpenOption")
+_RandomAccessFile = JavaClass("java.io.RandomAccessFile")
 
 TYPE_CHECKING = False
 """
@@ -86,7 +93,8 @@ class reflect:
         if length != len(secondhand_types): return False
         if length == 0: return True
         for i in range(length):
-            if secondhand_types[i] == _byte_type and firsthand_types[i] == type(_Byte): pass
+            if secondhand_types[i] == firsthand_types[i]: pass
+            elif secondhand_types[i] == _byte_type and firsthand_types[i] == type(_Byte): pass
             elif secondhand_types[i] == _boolean_type and firsthand_types[i] == type(_Boolean): pass
             elif secondhand_types[i] in _int_types and firsthand_types[i] == type(_Long): pass
             elif secondhand_types[i] in _float_types and firsthand_types[i] == type(_Double): pass
@@ -549,6 +557,13 @@ class Lock:
     def release(self):
         if self.lock.availablePermits() > 0: self.lock.release()
 
+    def __enter__(self):
+        self.acquire()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.release()
+
 class time:
     def __call__(self,*args,**kwargs): raise Exception("Cannot instantiate 'time'")
     def sleep(self, time): _Thread.sleep(int(time*1000))
@@ -640,13 +655,27 @@ class builtins:
         if isinstance(obj, _Generator):
             return obj.send(None)
         else: return _pyjinn_next(obj)
+
+    def repr(self, obj): return _PyjObjects.toRepr(obj)
+
+    def open(self, path, mode):
+        path = Path(path)
+        if mode == "r": file = _Files.newBufferedReader(path.path)
+        elif mode == "w": file = _Files.newBufferedWriter(path.path)
+        elif mode == "a": file = _Files.newBufferedWriter(path.path, _StandardOpenOption.APPEND)
+        elif mode in ("r+","+r"): file = _RandomAccessFile(path.path, "rw")
+        else: raise Exception(f"Unsupported file open mode: {mode}")
+        return file
 builtins = builtins()
 
 class os:
     def __call__(self,*args,**kwargs): raise Exception("Cannot instantiate 'os'")
 
-    def getcwd(self):
-        return _System.getProperty("user.dir")
+    def getcwd(self): return _System.getProperty("user.dir")
+
+    def system(self, cmd): return _Runtime.getRuntime().exec(cmd)
+
+    def halt(self, exitcode=0): _Runtime.getRuntime().halt(exitcode)
 os = os()
 
 _call = [m for m in type(_Script.Function).getDeclaredMethods() if m.getName() == "call"][0]
@@ -704,6 +733,8 @@ class java:
 java = java()
 
 class shutil:
+    def __call__(self,*args,**kwargs): raise Exception("Cannot instantiate 'shutil'")
+
     def rmtree(self, path):
         if isinstance(path, Path): path = path.path
         elif isinstance(path, str): path = Path(path).path
@@ -713,9 +744,6 @@ class shutil:
             else: file.delete()
         path.delete()
 shutil = shutil()
-
-_JavaCompiler = JavaClass("javax.tools.JavaCompiler")
-ByteArrayOutputStream = JavaClass("java.io.ByteArrayOutputStream")
 
 _wd = Path(os.getcwd()) / "minescript" / "system" / "pyjinn_plus" / "runtime_classes"
 _wd.mkdir(parents=True)
@@ -745,7 +773,7 @@ class ClassBuilder:
         self.java_path = self.final_dir / (self.class_name + ".java")
         self.java_path.touch()
         self.java_path.write_text(src)
-        errors = ByteArrayOutputStream()
+        errors = _ByteArrayOutputStream()
         exitcode = [m for m in type(_JavaCompiler).getMethods() if m.getName() == "run"][0].invoke(_ToolProvider.getSystemJavaCompiler(), JavaArray(None, None, errors, JavaArray("-d", _wd.path.toString(), "--class-path", self._get_class_paths(), self.java_path.path.toString(),specific_type=_String)))
         try:
             if exitcode != 0: raise Exception(f"Compliation failed: [{exitcode}]\n{errors.toString()}")
@@ -759,6 +787,42 @@ class ClassBuilder:
             class_paths += _File.pathSeparator + mod.getPath()
         return class_paths
 ClassBuilder = ClassBuilder()
+
+class re:
+    def __call__(self,*args,**kwargs): raise Exception("Cannot instantiate 're'")
+
+    def _setup(self, pattern, text):
+        if isinstance(pattern, str): pattern = self.compile(pattern)
+        return pattern.matcher(text)
+
+    def compile(self, pattern): return _Pattern.compile(pattern)
+    def match(self, pattern, text):
+        matcher = self._setup(pattern,text)
+        if matcher.lookingAt(): return matcher
+    def search(self, pattern, text):
+        matcher = self._setup(pattern,text)
+        if matcher.find(): return matcher
+    def fullmatch(self, pattern, text):
+        matcher = self._setup(pattern,text)
+        if matcher.matches(): return matcher
+    def findall(self, pattern, text):
+        out = []
+        matcher = self._setup(pattern,text)
+        while True:
+            if matcher.find() is False: return out
+            out.append(matcher.group())
+    def split(self, pattern, text):
+        if isinstance(pattern, str): pattern = self.compile(pattern)
+        return pattern.split(text)
+    def sub(self, pattern, replacement, text): return self._setup(pattern,text).replaceAll(replacement)
+re = re()
+
+class importlib:
+    def __call__(self,*args,**kwargs): raise Exception("Cannot instantiate 'importlib'")
+
+    def import_module(self, module_path):
+        return _PyjObject(reflect.field(_Script.PyjClass,"MODULE_TYPE"), reflect.method(__script__,"importModule",[module_path]).globals().vars())
+importlib = importlib()
 
 if TYPE_CHECKING:
     class reflect:
@@ -1446,9 +1510,21 @@ if TYPE_CHECKING:
             `builtins.iter(...)` equivalent
             """
             yield _ #type:ignore
+        @staticmethod
         def next(obj) -> any:
             """
             `builtins.next(...)` equivalent
+            """
+        @staticmethod
+        def open(path, mode):
+            """
+            `open(..., encoding="utf-8")` equivalent, but the file handles returned may not behave like in python. Watch out for that
+
+            Supported modes:
+            - `r`
+            - `w`
+            - `a`
+            - `r+` / `+r`
             """
     class os:
         """
@@ -1460,6 +1536,18 @@ if TYPE_CHECKING:
         def getcwd() -> str:
             """
             `os.getcwd()` equivalent
+            """
+        @staticmethod
+        def system(cmd:str) -> any:
+            """
+            Not quite `os.system()` from python
+
+            This returns the java process handle, and nothing will be printed to the chat
+            """
+        @staticmethod
+        def halt(exitcode=0):
+            """
+            Instantly crashes the entire JVM
             """
     class java:
         """
@@ -1502,4 +1590,49 @@ if TYPE_CHECKING:
             `src` must be a packaged java class
 
             If a class under the same `class_path` had been created already, it returns that instead
+            """
+    class re:
+        """
+        Provides a subset of the functionality of the `re` library
+        
+        Note: output is not guaranteed to be exact with the `re` library
+
+        Note2: Named groups syntax is `?<"name">` instead of pythons `?P<"name">`
+        """
+        @staticmethod
+        def compile(pattern:str) -> any:
+            """
+            `re.compile(pattern)` equivalent
+
+            As of now, does not support any other argument, such as flags
+            """
+        @staticmethod
+        def match(pattern:str, text:str) -> any:
+            """
+            `re.match(pattern, text)` equivalent
+            """
+        @staticmethod
+        def search(pattern:str, text:str):
+            """
+            `re.search(pattern, text)` equivalent
+            """
+        @staticmethod
+        def fullmatch(pattern:str, text:str):
+            """
+            `re.fullmatch(pattern, text)` equivalent
+            """
+        @staticmethod
+        def findall(pattern:str, text:str):
+            """
+            `re.findall(pattern, text)` equivalent
+            """
+        @staticmethod
+        def split(pattern:str, text:str):
+            """
+            `re.split(pattern, text)` equivalent
+            """
+        @staticmethod
+        def sub(pattern:str,replacement:str,text:str):
+            """
+            `re.sub(pattern, replacement, text)` equivalent
             """
