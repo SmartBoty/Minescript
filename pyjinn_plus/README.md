@@ -135,6 +135,7 @@ Dont use this
 - `setattr(obj, name, value)`
 - `iter(obj)`
 - `next(gen)`
+- `open(path:Path, mode:str)`
 ## `os`
 - `getcwd()`
 - `system()` Note: The idea is the same, the output is not
