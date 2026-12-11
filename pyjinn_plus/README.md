@@ -31,50 +31,50 @@ p+ / pp is a collection of utilities for pyjinn. Many of its additions are recre
 
 # API
 ## `reflect`
-### `field(obj, field:str, *, raw_field=False) -> JavaObject`:
+#### `field(obj, field:str, *, raw_field=False) -> JavaObject`:
 - Grabs a field of an object, regardless of visibility flags
 - Doesnt search superclasses
 - if `raw_field` is `True`, it returns the field handle, rather than its value
-### `method(obj, method:str, args:list=[], *, raw_method=False) -> JavaObject`:
+#### `method(obj, method:str, args:list=[], *, raw_method=False) -> JavaObject`:
 - Invokes a method of an object, regardless of visibility flags
 - Doesnt search superclasses
 - if `raw_method` is `True`, it returns the method handle, rather than the result of it
-### `cast(obj, to_type)`:
+#### `cast(obj, to_type)`:
 - Casts an object to a given runtime type
-### `as_class(obj)`:
+ `as_class(obj)`:
 - Returns the objects class
 - Handles `org.pyjinn.interpreter.JavaClass` and `java.lang.Class` objects
-### `matches_types(firsthand_types:list, secondhand_types:list) -> bool`:
+ `matches_types(firsthand_types:list, secondhand_types:list) -> bool`:
 - Returns wether the types of 2 iterables can be interchanged according to pyjinns rules
 ## `JavaArray`:
-### `JavaArray(*items, specific_type=Object)`:
+#### `JavaArray(*items, specific_type=Object)`:
 - Returns an array with the items passed down, casted to a specific runtime type
-### `of(items:list, specific_type=Object)`:
+#### `of(items:list, specific_type=Object)`:
 - Returns an array of the items passed down, casted to a specific runtime type
-### `to_classes(*items)`:
+#### `to_classes(*items)`:
 - Returns an array of the classes of the items passed down, casted to the runtime type of java.lang.Class
-### `classes_of(items)`:
+#### `classes_of(items)`:
 - Returns an array of the classes of the items passed down, casted to the runtime type of java.lang.Class
 ## `json`
 A copy of [pyjinn_json](https://github.com/SmartBoty/Minescript/blob/main/pyjinn/pyjinn_json.py)
-### `dumps(obj)`:
+#### `dumps(obj)`:
 - Returns the json string equivalent of the object passed down
-### `loads(json_string:str)`:
+#### `loads(json_string:str)`:
 - Returns the object equivalent of the json string passed down
 ## `inspect`
-### `getsource(obj)`:
+#### `getsource(obj)`:
 - Returns a non faithful recreation of the src of pyjinn FUNCTIONS
 - Methods dont work yet
-### `callstack()`:
+#### `callstack()`:
 - Returns the callstack of the context this was called from
-### `stack()`:
+#### `stack()`:
 - Returns the stack
-### `instructions(module:str="__main__")`:
+#### `instructions(module:str="__main__")`:
 - Returns the list of the instructions of a loaded module, by name
-### `caller_module(idx_back:int=1)`:
+#### `caller_module(idx_back:int=1)`:
 - Returns the module that called the function this was called from
 - Returns `None` if its the main module
-## `caller(idx_back:int=1)`:
+#### `caller(idx_back:int=1)`:
 - Returns whatever object called this function
 - Does not handle lambdas
 ## `Path`
@@ -106,7 +106,7 @@ Does not contain the `Thread`/`Lock` library as a nested class, as pyjinn doesnt
 - `get_native_id()`
 ## `Thread`
 May not work exactly as you please, as threads generally work weirdly with pyjinn, due to the scripts not owning a process themselves
-### `Thread(*, target=None, name=None, args=[], kwargs={}, daemon=None)`:
+#### `Thread(*, target=None, name=None, args=[], kwargs={}, daemon=None)`:
 - `start(self)`
 - `run(self)`
 - `join(self)`
@@ -150,27 +150,27 @@ Dont use this
 - `system()` Note: The idea is the same, the output is not
 - `halt()` Instant crash
 ## `pyjinn`
-### `eval_pyjinn_script(src)`
+#### `eval_pyjinn_script(src)`
 The pyjinn equivalent of the python `system.lib.java.eval_pyjinn_script`
-### `jobless_script(self, src, argv=[], stdout=__script__.stdout, stderr=__script__.stdout)`
+#### `jobless_script(self, src, argv=[], stdout=__script__.stdout, stderr=__script__.stdout)`
 Equal to `eval_pyjinn_script`, except the created script does not have a job:
 - Never exits on its own (only exits when `.exit()` is called on it, or an exception happens on the module level)
 - Due to it never exiting, `zombie callback` mecomes a non issue
 - Does not appear in `\jobs` and cannot be killed by `\killjob -1`
 - Cannot have things that require a `job`, such as minescript event listeners
 ## `java`
-### `JavaClass(clss)`
+#### `JavaClass(clss)`
 Same as the builtin `JavaClass`, but accepts variables as its argument
 ## `shutil`
 - `rmtree(path:Path)`
 ## `ClassBuilder`
 Experimental class to creating java classes
-### `new_class(path, src, jij=False)`
+#### `new_class(path, src, jij=False)`
 - Creates a runtime class under `path` with the java sourcecode of `src`, and returns the `java.lang.Class` handle
 - If the class exists under `path`, it returns that class instead
 - `path` must be the same as `package` + the class name combined
 - If `jij` is `True`, it makes all surface level Jar-In-Jars accessible for this class
-### `load_class(clss)`
+#### `load_class(clss)`
 Loads in a class created by `ClassBuilder` if it exists
 ## `re`
 Some functions of the `re` (regular expression) library of python:
