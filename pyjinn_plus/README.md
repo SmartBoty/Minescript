@@ -27,6 +27,7 @@ p+ / pp is a collection of utilities for pyjinn. Many of its additions are recre
 - [ClassBuilder](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#ClassBuilder) - Custom java class creation
 - [re](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#re)
 - [importlib](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#importlib)
+- [sys](https://github.com/SmartBoty/Minescript/blob/main/pyjinn_plus/README.md#sys)
 
 # API
 ## `reflect`
@@ -68,6 +69,14 @@ A copy of [pyjinn_json](https://github.com/SmartBoty/Minescript/blob/main/pyjinn
 - Returns the callstack of the context this was called from
 ### `stack()`:
 - Returns the stack
+### `instructions(module:str="__main__")`:
+- Returns the list of the instructions of a loaded module, by name
+### `caller_module(idx_back:int=1)`:
+- Returns the module that called the function this was called from
+- Returns `None` if its the main module
+## `caller(idx_back:int=1)`:
+- Returns whatever object called this function
+- Does not handle lambdas
 ## `Path`
 Most (like 90%) of the methods of `pathlib.Path` exists here, and is the same
 Due to this, ill only be documenting the more notable ones:
@@ -156,10 +165,11 @@ Same as the builtin `JavaClass`, but accepts variables as its argument
 - `rmtree(path:Path)`
 ## `ClassBuilder`
 Experimental class to creating java classes
-### `new_class(path, src)`
+### `new_class(path, src, jij=False)`
 - Creates a runtime class under `path` with the java sourcecode of `src`, and returns the `java.lang.Class` handle
 - If the class exists under `path`, it returns that class instead
 - `path` must be the same as `package` + the class name combined
+- If `jij` is `True`, it makes all surface level Jar-In-Jars accessible for this class
 ### `load_class(clss)`
 Loads in a class created by `ClassBuilder` if it exists
 ## `re`
@@ -173,3 +183,10 @@ Some functions of the `re` (regular expression) library of python:
 ## `importlib`
 Just one function:
 - `import_module`
+## `sys`
+As of now, mostly just a copy of `system.pyj.sys`
+- `stdout`
+- `stderr`
+- `argv`
+- `version`
+- `modules` (This one is new)
