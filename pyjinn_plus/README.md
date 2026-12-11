@@ -41,10 +41,10 @@ p+ / pp is a collection of utilities for pyjinn. Many of its additions are recre
 - if `raw_method` is `True`, it returns the method handle, rather than the result of it
 #### `cast(obj, to_type)`:
 - Casts an object to a given runtime type
- `as_class(obj)`:
+#### `as_class(obj)`:
 - Returns the objects class
 - Handles `org.pyjinn.interpreter.JavaClass` and `java.lang.Class` objects
- `matches_types(firsthand_types:list, secondhand_types:list) -> bool`:
+#### `matches_types(firsthand_types:list, secondhand_types:list) -> bool`:
 - Returns wether the types of 2 iterables can be interchanged according to pyjinns rules
 ## `JavaArray`:
 #### `JavaArray(*items, specific_type=Object)`:
