@@ -182,7 +182,7 @@ Some functions of the `re` (regular expression) library of python:
 - `sup(pattern, replacement, text)`
 ## `importlib`
 Just one function:
-- `import_module`
+- `import_module(module_path:str)`
 ## `sys`
 As of now, mostly just a copy of `system.pyj.sys`
 - `stdout`
